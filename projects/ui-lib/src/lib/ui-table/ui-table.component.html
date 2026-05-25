@@ -1,0 +1,76 @@
+<div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+  <table class="w-full border-collapse text-left text-white">
+    <thead class="bg-slate-800">
+      <tr>
+        @for (column of columns(); track column.key) {
+        <th class="px-4 py-3 font-semibold text-lime-400">
+          {{ column.header }}
+        </th>
+        }
+
+        <th class="px-4 py-3 text-lime-400">
+          Actions
+        </th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @if (loading()) {
+      @for (item of skeletonRows; track $index) {
+      <tr>
+        <td class="px-4 py-3" [attr.colspan]="columns().length + 1">
+          <div class="h-10 animate-pulse rounded bg-slate-700"></div>
+        </td>
+      </tr>
+      }
+      } @else if (errorMessage()) {
+      <tr>
+        <td class="px-4 py-6 text-center text-red-400" [attr.colspan]="columns().length + 1">
+          {{ errorMessage() }}
+        </td>
+      </tr>
+      } @else if (!rows().length) {
+      <tr>
+        <td class="px-4 py-6 text-center text-slate-300" [attr.colspan]="columns().length + 1">
+          {{ emptyMessage() }}
+        </td>
+      </tr>
+      } @else {
+      @for (row of rows(); track $index) {
+      <tr class="border-t border-slate-800 hover:bg-slate-800/50">
+        @for (column of columns(); track column.key) {
+        <td class="px-4 py-3">
+          @if (
+          row[column.key] &&
+          row[column.key]?.toString()?.includes('http')
+          ) {
+
+          <span class="text-slate-400">
+            Resource
+          </span>
+
+          } @else {
+
+          {{ row[column.key] ?? '-' }}
+
+          }
+        </td>
+        }
+
+        <td class="flex gap-2 px-4 py-3">
+          <button class="rounded bg-lime-400 px-3 py-1 text-sm font-semibold text-slate-900"
+            (click)="triggerAction('view', row)">
+            View
+          </button>
+
+          <button class="rounded bg-red-500 px-3 py-1 text-sm font-semibold text-white"
+            (click)="triggerAction('delete', row)">
+            Delete
+          </button>
+        </td>
+      </tr>
+      }
+      }
+    </tbody>
+  </table>
+</div>
